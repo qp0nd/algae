@@ -10,12 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/qp0nd/algae/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.0-34d399?style=flat-square" alt="Release v0.1.0" /></a>
+  <a href="https://github.com/qp0nd/algae/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.1-34d399?style=flat-square" alt="Release v0.1.1" /></a>
   <img src="https://img.shields.io/badge/tauri-v2-24C8DB?style=flat-square" alt="Tauri v2" />
   <img src="https://img.shields.io/badge/backend-pure%20Rust-dea584?style=flat-square" alt="Pure Rust" />
   <img src="https://img.shields.io/badge/binary-~4.1%20MB-38bdf8?style=flat-square" alt="Binary size ~4.1 MB" />
   <img src="https://img.shields.io/badge/LLMs-none-64748b?style=flat-square" alt="No LLMs" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-94a3b8?style=flat-square" alt="MIT License" /></a>
+  <a href="https://ko-fi.com/qp0nd"><img src="https://img.shields.io/badge/Ko--fi-Support%20qp0nd-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white" alt="Support on Ko-fi" /></a>
 </p>
 
 ---

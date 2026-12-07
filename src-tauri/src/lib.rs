@@ -67,6 +67,38 @@ fn set_speed(
     engine.set_speed(&app, &speed)
 }
 
+const KOFI_URL: &str = "https://ko-fi.com/qp0nd";
+
+fn open_kofi_in_browser() -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    let status = std::process::Command::new("rundll32")
+        .args(["url.dll,FileProtocolHandler", KOFI_URL])
+        .spawn();
+
+    #[cfg(target_os = "macos")]
+    let status = std::process::Command::new("open").arg(KOFI_URL).spawn();
+
+    #[cfg(target_os = "linux")]
+    let status = std::process::Command::new("xdg-open").arg(KOFI_URL).spawn();
+
+    status
+        .map(|_| ())
+        .map_err(|e| format!("failed to launch default browser: {e}"))
+}
+
+#[tauri::command]
+fn open_kofi(app: AppHandle, engine: State<'_, Arc<MacroEngine>>) -> Result<(), String> {
+    open_kofi_in_browser()?;
+    let snap = engine.status_snapshot();
+    emit_log(
+        &app,
+        "info",
+        &snap.active_persona_name,
+        "Opened Ko-fi support page in your browser. Thank you!",
+    );
+    Ok(())
+}
+
 #[tauri::command]
 fn reload_personas(
     app: AppHandle,
@@ -89,11 +121,12 @@ fn setup_system_tray(app: &tauri::App) -> tauri::Result<()> {
         MenuItem::with_id(app, "toggle-browser", "Toggle Live Browser", true, None::<&str>)?;
     let run_item = MenuItem::with_id(app, "toggle-run", "Pause / Resume", true, None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
+    let kofi_item = MenuItem::with_id(app, "open-kofi", "Support on Ko-fi", true, None::<&str>)?;
     let quit_item = MenuItem::with_id(app, "quit", "Quit algae", true, None::<&str>)?;
 
     let menu = Menu::with_items(
         app,
-        &[&show_item, &browser_item, &run_item, &sep, &quit_item],
+        &[&show_item, &browser_item, &run_item, &sep, &kofi_item, &quit_item],
     )?;
 
     let mut builder = TrayIconBuilder::with_id("algae-tray")
@@ -113,6 +146,9 @@ fn setup_system_tray(app: &tauri::App) -> tauri::Result<()> {
                 } else {
                     let _ = engine.start(app.clone());
                 }
+            }
+            "open-kofi" => {
+                let _ = open_kofi_in_browser();
             }
             "quit" => {
                 let engine = app.state::<Arc<MacroEngine>>().inner().clone();
@@ -199,6 +235,7 @@ pub fn run() {
             set_auto_rotate,
             set_speed,
             reload_personas,
+            open_kofi,
         ])
         .build(tauri::generate_context!())
         .expect("error while building algae application");

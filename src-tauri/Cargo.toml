@@ -1,6 +1,6 @@
 [package]
 name = "algae"
-version = "0.1.0"
+version = "0.1.1"
 description = "Ultra-lightweight persona browsing macro engine"
 authors = ["algae contributors"]
 edition = "2021"
