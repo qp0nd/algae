@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algae — Persona Browsing Engine</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #0a0e14;
+      --bg-card: #121821;
+      --bg-elevated: #192230;
+      --bg-hover: #222f42;
+      --bg-terminal: #080b10;
+      --border: #222e3d;
+      --border-strong: #334459;
+      --text-primary: #f8fafc;
+      --text-body: #cbd5e1;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --mint: #34d399;
+      --mint-strong: #10b981;
+      --mint-ink: #042419;
+      --mint-soft: rgba(52, 211, 153, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --rose: #f43f5e;
+      --rose-hover: #e11d48;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --amber: #fbbf24;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at 12% 0%, #111d2b 0%, var(--bg-canvas) 48%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 16px 20px 14px;
+      gap: 12px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #0d2a24 0%, #113a32 100%);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.14);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--mint);
+      background: var(--mint-soft);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .brand-subtitle {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.06s ease;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: var(--mint-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--mint-strong);
+      border-color: var(--mint-strong);
+      color: var(--mint-ink);
+    }
+
+    .btn-danger {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--rose-hover);
+      border-color: var(--rose-hover);
+    }
+
+    .btn-browser-active {
+      background: var(--sky-soft);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--sky);
+    }
+
+    .btn-browser-active:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--sky);
+    }
+
+    .btn-ghost {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    /* Notice Banner */
+    .notice {
+      display: none;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      background: var(--rose-soft);
+      color: #fecdd3;
+    }
+
+    .notice.visible {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .isolation-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--mint);
+      background: var(--mint-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* Custom Dark Persona Dropdown (immune to OS white-on-white <select> bugs) */
+    .persona-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropdown {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dropdown-trigger {
+      width: 100%;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .dropdown-trigger:hover {
+      background: var(--bg-hover);
+      border-color: var(--sky);
+    }
+
+    .dropdown-trigger[aria-expanded="true"] {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.18);
+    }
+
+    .dropdown-trigger-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .dropdown-trigger-name {
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropdown-trigger-meta {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .dropdown-chevron {
+      color: var(--text-secondary);
+      font-size: 11px;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+
+    .dropdown-trigger[aria-expanded="true"] .dropdown-chevron {
+      transform: rotate(180deg);
+      color: var(--mint);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #141c27;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 5px;
+      box-shadow: var(--shadow-pop);
+      display: none;
+      max-height: 270px;
+      overflow-y: auto;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      padding: 8px 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      color: var(--text-primary);
+    }
+
+    .dropdown-item:hover {
+      background: #1e2a3b;
+      border-color: #2f4259;
+    }
+
+    .dropdown-item.selected {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+
+    .dropdown-item-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dropdown-item-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dropdown-item.selected .dropdown-item-name {
+      color: var(--mint);
+    }
+
+    .dropdown-item-count {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .dropdown-item-desc {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .persona-desc {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Segmented Controls (Speed & Rotation Interval) */
+    .control-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .inline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    .seg-btn:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-hover);
+      color: var(--mint);
+      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.35);
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-body);
+    }
+
+    .toggle-wrap input {
+      appearance: none;
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: #1f2b3a;
+      border: 1px solid var(--border-strong);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .toggle-wrap input::after {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      top: 2px;
+      left: 2px;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .toggle-wrap input:checked {
+      background: var(--mint-soft);
+      border-color: var(--mint);
+    }
+
+    .toggle-wrap input:checked::after {
+      transform: translateX(15px);
+      background: var(--mint);
+    }
+
+    /* Live Status Bar */
+    .status-bar {
+      display: grid;
+      grid-template-columns: 165px 155px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .status-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .stat-block {
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-url {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--sky);
+    }
+
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+    }
+
+    .state-pill.active {
+      background: var(--mint-soft);
+      color: var(--mint);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .state-pill.active .pulse-dot {
+      background: var(--mint);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+      70% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .query-strip {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .query-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Activity Log */
+    .log-card {
+      flex: 1;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+    }
+
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .log-header .section-label {
+      margin-bottom: 0;
+    }
+
+    .log-viewport {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-terminal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 62px 124px 1fr;
+      gap: 9px;
+      align-items: baseline;
+      padding: 2px 0;
+      border-bottom: 1px solid rgba(34, 46, 61, 0.42);
+    }
+
+    .log-row:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .log-persona {
+      color: var(--mint);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 11.5px;
+    }
+
+    .log-msg {
+      color: var(--text-body);
+      word-break: break-word;
+    }
+
+    .log-row.level-warn .log-msg {
+      color: var(--amber);
+    }
+
+    .log-row.level-error .log-msg {
+      color: #fda4af;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      gap: 10px;
+    }
+
+    .footer-path {
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M18.5 5.5C13 5.5 7.5 9.2 6 18.5C15.3 17 18.5 11.5 18.5 5.5Z" fill="#34d399" fill-opacity="0.3" stroke="#34d399" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M6 18.5L14.5 10" stroke="#a7f3d0" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">
+            <h1>algae</h1>
+            <span class="brand-tag">Native WebView</span>
+          </div>
+          <span class="brand-subtitle">Deterministic Persona Traffic Engine</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-browser" type="button">Watch Live Browser</button>
+        <button id="btn-toggle-run" class="btn-primary" type="button">Start Engine</button>
+      </div>
+    </header>
+
+    <div id="error-notice" class="notice" role="alert"></div>
+
+    <section class="controls-grid">
+      <div class="card">
+        <div class="section-label">
+          <span>Active Persona</span>
+          <span class="isolation-badge">Isolated Cookie Jar</span>
+        </div>
+        <div class="persona-row">
+          <div class="dropdown" id="persona-dropdown">
+            <button
+              id="persona-trigger"
+              class="dropdown-trigger"
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+            >
+              <span class="dropdown-trigger-label">
+                <span id="persona-trigger-name" class="dropdown-trigger-name">Loading personas...</span>
+                <span id="persona-trigger-meta" class="dropdown-trigger-meta"></span>
+              </span>
+              <span class="dropdown-chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <div id="persona-menu" class="dropdown-menu" role="listbox" aria-label="Select persona"></div>
+          </div>
+          <button id="btn-reload" class="btn-ghost" type="button" title="Reload persona JSON files from disk">Reload JSON</button>
+        </div>
+        <div id="persona-desc" class="persona-desc">Loading persona definitions...</div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">
+          <span>Pacing &amp; Auto-Rotation</span>
+          <span id="cycle-counter">Cycles: 0</span>
+        </div>
+        <div class="control-stack">
+          <div class="inline-row">
+            <span class="toggle-wrap">Speed</span>
+            <div class="segmented" id="speed-group" role="group" aria-label="Browsing speed">
+              <button type="button" class="seg-btn" data-speed="brisk">Brisk</button>
+              <button type="button" class="seg-btn active" data-speed="normal">Normal</button>
+              <button type="button" class="seg-btn" data-speed="chill">Chill</button>
+            </div>
+          </div>
+          <div class="inline-row">
+            <label class="toggle-wrap">
+              <input id="auto-rotate-toggle" type="checkbox" />
+              <span>Auto-Rotate</span>
+            </label>
+            <div class="segmented" id="interval-group" role="group" aria-label="Cycles per rotation">
+              <button type="button" class="seg-btn" data-cycles="1">1</button>
+              <button type="button" class="seg-btn" data-cycles="2">2</button>
+              <button type="button" class="seg-btn active" data-cycles="3">3</button>
+              <button type="button" class="seg-btn" data-cycles="5">5</button>
+              <button type="button" class="seg-btn" data-cycles="10">10</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Live engine status">
+      <div class="status-bar">
+        <div class="stat-block">
+          <div class="stat-label">Active Persona</div>
+          <div id="status-persona" class="stat-value">—</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-label">Current State</div>
+          <div id="status-state-pill" class="state-pill">
+            <span class="pulse-dot"></span>
+            <span id="status-state-text">Idle</span>
+          </div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-label">Current URL</div>
+          <div id="status-url" class="stat-value stat-url" title="">—</div>
+        </div>
+      </div>
+      <div class="query-strip">
+        <span>Last Query:</span>
+        <span id="status-query" class="query-chip">—</span>
+      </div>
+    </section>
+
+    <section class="card log-card">
+      <div class="log-header">
+        <span class="section-label">Real-Time Activity Log</span>
+        <button id="btn-clear-log" class="btn-ghost" type="button">Clear</button>
+      </div>
+      <div id="log-viewport" class="log-viewport" role="log" aria-live="polite"></div>
+    </section>
+
+    <footer class="footer">
+      <span id="footer-config-dir" class="footer-path">Personas JSON: —</span>
+      <span>No LLMs · Per-Persona Cookie Isolation</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const tauriApi = window.__TAURI__;
+      const invoke = tauriApi && tauriApi.core ? tauriApi.core.invoke : null;
+      const listen = tauriApi && tauriApi.event ? tauriApi.event.listen : null;
+
+      const MAX_LOG_ROWS = 400;
+
+      const el = {
+        btnRun: document.getElementById("btn-toggle-run"),
+        btnBrowser: document.getElementById("btn-browser"),
+        btnReload: document.getElementById("btn-reload"),
+        btnClearLog: document.getElementById("btn-clear-log"),
+        personaDropdown: document.getElementById("persona-dropdown"),
+        personaTrigger: document.getElementById("persona-trigger"),
+        personaTriggerName: document.getElementById("persona-trigger-name"),
+        personaTriggerMeta: document.getElementById("persona-trigger-meta"),
+        personaMenu: document.getElementById("persona-menu"),
+        personaDesc: document.getElementById("persona-desc"),
+        autoRotateToggle: document.getElementById("auto-rotate-toggle"),
+        speedGroup: document.getElementById("speed-group"),
+        intervalGroup: document.getElementById("interval-group"),
+        cycleCounter: document.getElementById("cycle-counter"),
+        statusPersona: document.getElementById("status-persona"),
+        statusStatePill: document.getElementById("status-state-pill"),
+        statusStateText: document.getElementById("status-state-text"),
+        statusUrl: document.getElementById("status-url"),
+        statusQuery: document.getElementById("status-query"),
+        logViewport: document.getElementById("log-viewport"),
+        errorNotice: document.getElementById("error-notice"),
+        footerConfigDir: document.getElementById("footer-config-dir"),
+      };
+
+      let personas = [];
+      let dropdownOpen = false;
+      let currentStatus = {
+        running: false,
+        browser_visible: false,
+        active_persona_id: "",
+        active_persona_name: "",
+        state: "Idle",
+        current_url: "",
+        last_query: "",
+        auto_rotate: false,
+        rotate_every_cycles: 3,
+        cycles_completed: 0,
+        speed: "normal",
+        personas_dir: "",
+      };
+
+      function showError(msg) {
+        if (!msg) {
+          el.errorNotice.textContent = "";
+          el.errorNotice.classList.remove("visible");
+          return;
+        }
+        el.errorNotice.textContent = String(msg);
+        el.errorNotice.classList.add("visible");
+      }
+
+      function formatQueryCount(count) {
+        if (count >= 1000) {
+          return Math.floor(count / 1000) + "k+ queries";
+        }
+        return count + " queries";
+      }
+
+      function setDropdownOpen(open) {
+        dropdownOpen = Boolean(open);
+        el.personaTrigger.setAttribute("aria-expanded", dropdownOpen ? "true" : "false");
+        if (dropdownOpen) {
+          el.personaMenu.classList.add("open");
+        } else {
+          el.personaMenu.classList.remove("open");
+        }
+      }
+
+      function appendLogRow(entry) {
+        const viewport = el.logViewport;
+        const nearBottom =
+          viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 36;
+
+        const row = document.createElement("div");
+        const level = entry.level === "warn" || entry.level === "error" ? entry.level : "info";
+        row.className = "log-row level-" + level;
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "log-time";
+        timeSpan.textContent = entry.timestamp || "--:--:--";
+
+        const personaSpan = document.createElement("span");
+        personaSpan.className = "log-persona";
+        personaSpan.textContent = entry.persona || "system";
+
+        const msgSpan = document.createElement("span");
+        msgSpan.className = "log-msg";
+        msgSpan.textContent = entry.message || "";
+
+        row.appendChild(timeSpan);
+        row.appendChild(personaSpan);
+        row.appendChild(msgSpan);
+        viewport.appendChild(row);
+
+        while (viewport.childElementCount > MAX_LOG_ROWS) {
+          viewport.removeChild(viewport.firstElementChild);
+        }
+
+        if (nearBottom) {
+          viewport.scrollTop = viewport.scrollHeight;
+        }
+      }
+
+      function renderPersonaMenu() {
+        el.personaMenu.replaceChildren();
+        for (const p of personas) {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.setAttribute("role", "option");
+          const isSelected = p.id === currentStatus.active_persona_id;
+          item.className = isSelected ? "dropdown-item selected" : "dropdown-item";
+          item.setAttribute("aria-selected", isSelected ? "true" : "false");
+
+          const top = document.createElement("div");
+          top.className = "dropdown-item-top";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "dropdown-item-name";
+          nameSpan.textContent = p.name;
+
+          const countSpan = document.createElement("span");
+          countSpan.className = "dropdown-item-count";
+          countSpan.textContent = formatQueryCount(p.estimated_queries);
+
+          top.appendChild(nameSpan);
+          top.appendChild(countSpan);
+          item.appendChild(top);
+
+          if (p.description) {
+            const descSpan = document.createElement("span");
+            descSpan.className = "dropdown-item-desc";
+            descSpan.textContent = p.description;
+            item.appendChild(descSpan);
+          }
+
+          item.addEventListener("click", async () => {
+            setDropdownOpen(false);
+            if (p.id === currentStatus.active_persona_id) return;
+            const updated = await safeInvoke("switch_persona", { personaId: p.id });
+            if (updated) applyStatus(updated);
+          });
+
+          el.personaMenu.appendChild(item);
+        }
+        updatePersonaTrigger();
+      }
+
+      function updatePersonaTrigger() {
+        const selected = personas.find((p) => p.id === currentStatus.active_persona_id);
+        if (selected) {
+          el.personaTriggerName.textContent = selected.name;
+          el.personaTriggerMeta.textContent = formatQueryCount(selected.estimated_queries);
+          const desc = selected.description || "Deterministic template persona";
+          el.personaDesc.textContent =
+            desc + " · " + selected.template_count + " templates · " + selected.seed_url_count + " seeds";
+          el.personaDesc.title = desc;
+        } else {
+          el.personaTriggerName.textContent = currentStatus.active_persona_name || "Select Persona";
+          el.personaTriggerMeta.textContent = "";
+          el.personaDesc.textContent = "Editable JSON personas in app config directory.";
+        }
+      }
+
+      function syncSegmentedButtons() {
+        const speedBtns = el.speedGroup.querySelectorAll(".seg-btn");
+        for (const btn of speedBtns) {
+          const isMatch = btn.getAttribute("data-speed") === (currentStatus.speed || "normal");
+          btn.classList.toggle("active", isMatch);
+        }
+
+        const intervalBtns = el.intervalGroup.querySelectorAll(".seg-btn");
+        const activeCycles = String(currentStatus.rotate_every_cycles || 3);
+        for (const btn of intervalBtns) {
+          const isMatch = btn.getAttribute("data-cycles") === activeCycles;
+          btn.classList.toggle("active", isMatch);
+        }
+      }
+
+      function applyStatus(status) {
+        const personaChanged = status.active_persona_id !== currentStatus.active_persona_id;
+        currentStatus = status;
+
+        el.statusPersona.textContent = status.active_persona_name || "—";
+        el.statusStateText.textContent = status.state || "Idle";
+
+        if (status.running) {
+          el.statusStatePill.classList.add("active");
+          el.btnRun.textContent = "Stop Engine";
+          el.btnRun.className = "btn-danger";
+        } else {
+          el.statusStatePill.classList.remove("active");
+          el.btnRun.textContent = "Start Engine";
+          el.btnRun.className = "btn-primary";
+        }
+
+        if (status.browser_visible) {
+          el.btnBrowser.textContent = "Hide Live Browser";
+          el.btnBrowser.className = "btn-browser-active";
+        } else {
+          el.btnBrowser.textContent = "Watch Live Browser";
+          el.btnBrowser.className = "";
+        }
+
+        el.statusUrl.textContent = status.current_url || "—";
+        el.statusUrl.title = status.current_url || "";
+        el.statusQuery.textContent = status.last_query || "—";
+
+        el.autoRotateToggle.checked = Boolean(status.auto_rotate);
+        el.cycleCounter.textContent = status.auto_rotate
+          ? "Cycle " + status.cycles_completed + " / " + status.rotate_every_cycles
+          : "Cycles: " + status.cycles_completed;
+
+        syncSegmentedButtons();
+        if (personaChanged) {
+          renderPersonaMenu();
+        } else {
+          updatePersonaTrigger();
+        }
+
+        if (status.personas_dir) {
+          el.footerConfigDir.textContent = "Personas JSON: " + status.personas_dir;
+          el.footerConfigDir.title = status.personas_dir;
+        }
+      }
+
+      async function safeInvoke(command, args) {
+        if (!invoke) {
+          showError("Tauri IPC runtime unavailable. Launch algae via the native desktop binary.");
+          return null;
+        }
+        try {
+          showError("");
+          return await invoke(command, args || {});
+        } catch (err) {
+          showError(typeof err === "string" ? err : "Operation failed.");
+          return null;
+        }
+      }
+
+      el.personaTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setDropdownOpen(!dropdownOpen);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (dropdownOpen && !el.personaDropdown.contains(e.target)) {
+          setDropdownOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && dropdownOpen) {
+          setDropdownOpen(false);
+          el.personaTrigger.focus();
+        }
+      });
+
+      el.btnRun.addEventListener("click", async () => {
+        el.btnRun.disabled = true;
+        const cmd = currentStatus.running ? "stop_engine" : "start_engine";
+        const updated = await safeInvoke(cmd);
+        if (updated) applyStatus(updated);
+        el.btnRun.disabled = false;
+      });
+
+      el.btnBrowser.addEventListener("click", async () => {
+        el.btnBrowser.disabled = true;
+        const updated = await safeInvoke("toggle_browser_window");
+        if (updated) applyStatus(updated);
+        el.btnBrowser.disabled = false;
+      });
+
+      el.speedGroup.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        const speed = btn.getAttribute("data-speed");
+        if (!speed) return;
+        const updated = await safeInvoke("set_speed", { speed });
+        if (updated) applyStatus(updated);
+      });
+
+      el.autoRotateToggle.addEventListener("change", async () => {
+        const enabled = el.autoRotateToggle.checked;
+        const everyCycles = currentStatus.rotate_every_cycles || 3;
+        const updated = await safeInvoke("set_auto_rotate", { enabled, everyCycles });
+        if (updated) applyStatus(updated);
+      });
+
+      el.intervalGroup.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        const everyCycles = parseInt(btn.getAttribute("data-cycles"), 10) || 3;
+        const enabled = el.autoRotateToggle.checked;
+        const updated = await safeInvoke("set_auto_rotate", { enabled, everyCycles });
+        if (updated) applyStatus(updated);
+      });
+
+      el.btnReload.addEventListener("click", async () => {
+        el.btnReload.disabled = true;
+        const list = await safeInvoke("reload_personas");
+        if (Array.isArray(list)) {
+          personas = list;
+          renderPersonaMenu();
+        }
+        el.btnReload.disabled = false;
+      });
+
+      el.btnClearLog.addEventListener("click", () => {
+        el.logViewport.replaceChildren();
+      });
+
+      async function bootstrap() {
+        if (!invoke || !listen) {
+          showError("Tauri API not detected. Run this dashboard inside the algae desktop app.");
+          return;
+        }
+
+        await listen("macro-log", (event) => {
+          if (event && event.payload) {
+            appendLogRow(event.payload);
+          }
+        });
+
+        await listen("macro-status", (event) => {
+          if (event && event.payload) {
+            applyStatus(event.payload);
+          }
+        });
+
+        const [loadedPersonas, status] = await Promise.all([
+          safeInvoke("list_personas"),
+          safeInvoke("get_status"),
+        ]);
+
+        if (Array.isArray(loadedPersonas)) {
+          personas = loadedPersonas;
+        }
+        if (status) {
+          applyStatus(status);
+        }
+        renderPersonaMenu();
+
+        appendLogRow({
+          timestamp: new Date().toTimeString().slice(0, 8),
+          level: "info",
+          persona: (status && status.active_persona_name) || "algae",
+          message: "Dashboard ready. Click Start Engine or Watch Live Browser.",
+        });
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
